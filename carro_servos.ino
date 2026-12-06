@@ -29,8 +29,8 @@
 // OJO: ECHO entrega 5V -> baja a 3.3V con divisor (ej. 1k + 2k) o el ESP32 se daña.
 #define SONAR_TRIG_PIN 5
 #define SONAR_ECHO_PIN 35
-#define DISTANCIA_MIN_CM 20.0f // frena avance si hay obstaculo mas cerca que esto
 #define SONAR_PERIODO_MS 100   // leer cada 100 ms para no bloquear el loop
+// Nota: el sonar solo informa (Serial + telemetria), no bloquea la traccion.
 
 // ---------------- Telemetria WiFi (ESP32 -> Flask) ----------------
 // Cambia estos 3 valores por los tuyos. El PC y el ESP32 en la misma red.
@@ -133,20 +133,9 @@ void loop()
     XboxControlsState s;
     controller.read(&s);
 
-    // Traccion (Stick Izquierdo) con freno anti-colision solo en avance.
-    // Atras/reversa siempre permitida para poder salir del obstaculo.
-    float throttle = applyDeadzone(s.leftStickY) * -1.0f; // INVERT_Y = true
-    bool obstaculo = (ultimaDistanciaCm > 0 && ultimaDistanciaCm < DISTANCIA_MIN_CM);
-
-    if (obstaculo && throttle > 0.05f)
-    {
-        carro.stop();
-        Serial.printf("Obstaculo a %.1f cm: avance bloqueado\n", ultimaDistanciaCm);
-    }
-    else
-    {
-        carro.update(s);
-    }
+    // Traccion directa (Stick Izquierdo), sin restriccion por distancia.
+    // El sonar solo informa por Serial y telemetria.
+    carro.update(s);
 
     // Servos (Stick Derecho + Botones) siempre activos
     brazo.update(s);

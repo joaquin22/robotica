@@ -83,15 +83,12 @@ void BrazoServos::begin() {
     servos[i].setPeriodHertz(50);
     servos[i].attach(servoPins[i], 500, 2400);
     Serial.printf("Servo %d pin %d attached=%d\n", i, servoPins[i], servos[i].attached());
-    if (i == CONT_IDX) {
-      servos[i].writeMicroseconds(contStopUs); // continuo: detenido
-    } else {
-      servos[i].write(0);                      // posicionales: 0 grados
-    }
+    // Sin write inicial: los servos conservan su posicion mecanica
+    // hasta que el usuario los mueva (sin saltos al encender).
   }
 
   lastUpdate = millis();
-  Serial.println("Servos 0,2,3 en 0 grados. Servo 1 continuo libre. Seleccionado: 0");
+  Serial.println("Brazo listo, sin mover a posicion inicial. Seleccionado: 0");
   Serial.println("A=servo0  B=servo1(cont)  X=servo2  Y=servo3  |  LB/RB = cambiar  |  stick derecho Y = mover");
 }
 
